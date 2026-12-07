@@ -7,8 +7,8 @@ export function replaceInfo(buffer) {
     // create dicom obj
     const dicom = dcmjs.data.DicomMessage.readFile(buffer)   
 
-    if (dicom.meta["00020010"]?.Value?.[0] ===
-        "1.2.840.10008.1.2.1.99"
+    if (dicom.meta["00020010"]?.Value?.[0] ===    // check 'TransferSyntaxUID
+        "1.2.840.10008.1.2.1.99"    // deflated explicit VR little endian
     ) {
         throw new Error("not supported.")
     }
@@ -55,7 +55,5 @@ export function validateRequired(buffer) {
             (typeof value === "string" && value.trim() === "")) {
             throw new Error(`Required field is empty: ${rule.keyword}`)
         }
-
-
     }
 }

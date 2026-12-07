@@ -1,17 +1,17 @@
 {
-"replace": [
-  {
-    "tag": "00100010",
-    "vr": "PN",
-    "Value": [{ "Alphabetic": "ANONYMOUS" }]
-  }
-],
-
-"remove": [],
-"required": [
+  "replace": [
     {
-        "tag": "00080016",
-        "keyword": "SOPClassUID"
+      "tag": "00100010",
+      "vr": "PN",
+      "Value": [{ "Alphabetic": "ANONYMOUS" }]
     }
-]
+  ],
+
+  "remove": [],
+  "required": [
+      {
+          "tag": "00080016",
+          "keyword": "SOPClassUID"
+      }
+  ]
 }

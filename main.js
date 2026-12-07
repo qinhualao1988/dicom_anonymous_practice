@@ -1,6 +1,8 @@
 import * as dcmjs from "dcmjs"
 import { replaceInfo, validateRequired } from "./anonymizeInfo.js"
+import { logWholeDcm } from "./dicomParser.js"
 
+// assgin button from index.html
 const fileInput = document.getElementById("dicomFile")    // file input area defined
 const anonymization = document.getElementById("anonymizeBtn")    // 'anonymize' button
 
@@ -98,9 +100,3 @@ function readPatientName(buffer, tag) {
     return dcmjs.utilities.dicomJson.pnObjectToString(value) || "empty or missing"
 }
 
-// helper 
-function logWholeDcm(label, buffer) {
-    const dicom = dcmjs.data.DicomMessage.readFile(buffer)
-
-    console.log(label, dicom)
-}

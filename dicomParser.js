@@ -1,8 +1,8 @@
 import * as dcmjs from "dcmjs"
 
-// helper 
-export function logWholeDcm(label, buffer) {
-    const dicom = dcmjs.data.DicomMessage.readFile(buffer)
+// helper: parsing dcm file 
+export function logWholeDcm(buffer) {
 
-    console.log(label, dicom)    // for debugging
+    return dcmjs.data.DicomMessage.readFile(buffer)
+
 }

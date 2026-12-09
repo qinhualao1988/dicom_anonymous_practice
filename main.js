@@ -6,24 +6,52 @@ import { logWholeDcm } from "./dicomParser.js"
 const fileInput = document.getElementById("dicomFile")    // file input area defined
 const anonymization = document.getElementById("anonymizeBtn")    // 'anonymize' button
 
+const submitBtn = document.getElementById("submitBtn")    // file submit button
+
+const submitStatus = document.getElementById("submitStatus")    // pre-validation status
+
 // upload button handler
 fileInput.addEventListener("change", function() {
-    const file = fileInput.files[0]    // choose the first file from file list
+    submitBtn.hidden = fileInput.files.length === 0    // show submit button after choose at least 1 file
+})
 
+// submit button event handler
+submitBtn.addEventListener("click", function () {
+    const file = fileInput.files[0]
     if (!file) {
-        window.alert("use DICOM file")
         return
     }
 
+    submitBtn.disabled = true    // Prevent duplicate submissions while the file is being read and parsed.
+
+    let stage = "Parsing"
+
     file.arrayBuffer()
         .then(buffer => {
-            logWholeDcm("Original .dcm: ",buffer)
-        })
-        .catch(error => console.error("failed to read original dcm file", error))
 
+            // parse dicom file
+            const dicom = logWholeDcm(buffer)
+            console.log("DICOM parsed:", dicom)
+
+            stage = "Pre-validation"
+
+            // pre-validate dicom data
+            validateRequired(dicom)    // validate procesure
+            console.log("Pre-validation passed.")
+
+            // add text feedback
+            submitStatus.textContent = "DICOM parsed. Pre-validation passed."
+        })
+        .catch(error => {
+            submitStatus.textContent = `${stage} failed. ${error.message}`
+        })
+        .finally(() => {
+            submitBtn.disabled = false    // Re-enable Submit whether processing succeeds or fails.
+            fileInput.disabled = false    // Re-enable file selection after processing finishes.
+        })
 })
 
-// ANONYMOUS button with event handling
+// ANONYMOUS button with event ndling
 anonymization.addEventListener("click", function() {
     const file = fileInput.files[0]
     
@@ -51,7 +79,7 @@ anonymization.addEventListener("click", function() {
         .then(output => {
 
             // testing results
-            logWholeDcm("anonymous .dcm: ", output)    
+            console.log("anonymous .dcm: ", output)   
 
             /*
              * Blob => Binary Large Object from 'web APIs: File APi'

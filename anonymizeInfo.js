@@ -35,24 +35,33 @@ export function replaceInfo(buffer) {
     return dicom.write()
 }
 
-export function validateRequired(buffer) {
+// pre-validation
+export function validateRequired(dicom) {
 
-    const dicom = dcmjs.data.DicomMessage.readFile(buffer)
+    // check meta info
+    checkRequiredTags(dicom.meta, rules.requiredMeta)
 
-    for (let rule of rules.required) {
-        
+    // check data set
+    checkRequiredTags(dicom.dict, rules.required)
+
+}
+
+// helper function for pre-validation
+function checkRequiredTags(elements, requiredRules) {
+    for(let rule of requiredRules) {
         let tag = rule.tag
-        
-        // no specific tag
-        if (!dicom.dict[tag]) {
-            throw new Error (`Missing required field: ${rule.keyword}`)
+
+        // has no tag
+        if (!elements[tag]) {
+            throw new Error(`Missing required field: ${rule.keyword}`)
         }
 
-        // with 'undefined' value
-        let value = dicom.dict[tag].Value?.[0]
-        if (value === undefined || 
-            value === null || 
-            (typeof value === "string" && value.trim() === "")) {
+        // has empty value
+        let value = elements[tag].Value?.[0]
+        if (value === undefined ||
+            value === null ||
+            (typeof value === "string" && value.trim() === "")
+        ) {
             throw new Error(`Required field is empty: ${rule.keyword}`)
         }
     }

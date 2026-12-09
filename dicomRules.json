@@ -12,6 +12,24 @@
       {
           "tag": "00080016",
           "keyword": "SOPClassUID"
+      },
+      {
+          "tag": "00080018",
+          "keyword": "SOPInstanceUID"
+      }
+  ],
+  "requiredMeta": [
+      {
+          "tag": "00020002",
+          "keyword": "MediaStorageSOPClassUID"
+      },
+      {
+          "tag": "00020003",
+          "keyword": "MediaStorageSOPInstanceUID"
+      },
+      {
+          "tag": "00020010",
+          "keyword": "TransferSyntaxUID"
       }
   ]
 }

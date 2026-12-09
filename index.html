@@ -2,18 +2,27 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>DICOM Anonymizer</title>
 </head>
 <body>
-    <h1>DICOM PatientName Anonymizer</h1>
+    <main class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6">
+                <h1 class="h3 mb-4">DICOM PatientName Anonymizer</h1>
 
-    <input type="file" id="dicomFile" accept=".dcm">
+                <label for="dicomFile" class="form-label">DICOM file</label>
+                <input class="form-control mb-3" type="file" id="dicomFile" accept=".dcm">
 
-    <button type="button" id="submitBtn" hidden>Submit</button>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="button" id="submitBtn" class="btn btn-primary" hidden>Submit</button>
+                    <button type="button" id="anonymizeBtn" class="btn btn-outline-secondary">Anonymize</button>
+                </div>
 
-    <p id="submitStatus" role="pre-validation-status"></p>
-
-    <button id="anonymizeBtn">Anonymize</button>
+                <p id="submitStatus" class="alert mt-3" role="status" style="white-space: pre-line" hidden></p>
+            </div>
+        </div>
+    </main>
 
     <script type="module" src="/main.js"></script>
 </body>

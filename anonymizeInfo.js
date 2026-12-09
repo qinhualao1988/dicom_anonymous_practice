@@ -1,16 +1,18 @@
 import * as dcmjs from "dcmjs"
 import rules from "./dicomRules.json"
 
+// temp port for button 'Anonymize'
 export function replaceInfo(buffer) {
+    const dicom = dcmjs.data.DicomMessage.readFile(buffer)
+    return replaceParsedInfo(dicom)
+}  
 
-
-    // create dicom obj
-    const dicom = dcmjs.data.DicomMessage.readFile(buffer)   
+// anonymization 
+export function replaceParsedInfo(dicom) {
 
     if (dicom.meta["00020010"]?.Value?.[0] ===    // check 'TransferSyntaxUID
-        "1.2.840.10008.1.2.1.99"    // deflated explicit VR little endian
-    ) {
-        throw new Error("not supported.")
+        "1.2.840.10008.1.2.1.99") {    // deflated explicit VR little endian    
+        throw new Error("not supported.")    
     }
 
     /*
@@ -18,6 +20,7 @@ export function replaceInfo(buffer) {
      * reference: https://dicom.nema.org/medical/Dicom/current/output/chtml/part06/chapter_6.html
      * find specific tag, replace value
     */
+
     for (let rule of rules.replace) {
         
         let tag = rule.tag
@@ -32,18 +35,25 @@ export function replaceInfo(buffer) {
         }    
 
     }
+
     return dicom.write()
 }
 
 // pre-validation
 export function validateRequired(dicom) {
-
-    // check meta info
+    // Check that the required tags in both sections are present and non-empty.
     checkRequiredTags(dicom.meta, rules.requiredMeta)
-
-    // check data set
     checkRequiredTags(dicom.dict, rules.required)
 
+    // File Meta and the Data Set must identify the same SOP Class.
+    if (dicom.meta["00020002"].Value[0] !== dicom.dict["00080016"].Value[0]) {
+        throw new Error("SOP Class UID mismatch between File Meta and Data Set.")
+    }
+
+    // Both sections must also identify the same SOP Instance.
+    if (dicom.meta["00020003"].Value[0] !== dicom.dict["00080018"].Value[0]) {
+        throw new Error("SOP Instance UID mismatch between File Meta and Data Set.")
+    }
 }
 
 // helper function for pre-validation

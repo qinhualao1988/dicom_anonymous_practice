@@ -1,12 +1,6 @@
 import * as dcmjs from "dcmjs"
 import rules from "./dicomRules.json"
 
-// temp port for button 'Anonymize'
-export function replaceInfo(buffer) {
-    const dicom = dcmjs.data.DicomMessage.readFile(buffer)
-    return replaceParsedInfo(dicom)
-}  
-
 // anonymization 
 export function replaceParsedInfo(dicom) {
 
@@ -21,7 +15,7 @@ export function replaceParsedInfo(dicom) {
      * find specific tag, replace value
     */
 
-    for (let rule of rules.replace) {
+    for (let rule of rules.anonymization.replace) {
         
         let tag = rule.tag
 
@@ -29,6 +23,7 @@ export function replaceParsedInfo(dicom) {
             continue
         }
 
+        // anonymize value
         dicom.dict[tag] = {
             vr: rule.vr,
             Value: rule.Value,
@@ -36,14 +31,14 @@ export function replaceParsedInfo(dicom) {
 
     }
 
-    return dicom.write()
+    return dicom.write()    // re-write to binary file
 }
 
 // pre-validation
 export function validateRequired(dicom) {
     // Check that the required tags in both sections are present and non-empty.
-    checkRequiredTags(dicom.meta, rules.requiredMeta)
-    checkRequiredTags(dicom.dict, rules.required)
+    checkRequiredTags(dicom.meta, rules.preValidation.requiredMeta)
+    checkRequiredTags(dicom.dict, rules.preValidation.required)
 
     // File Meta and the Data Set must identify the same SOP Class.
     if (dicom.meta["00020002"].Value[0] !== dicom.dict["00080016"].Value[0]) {
